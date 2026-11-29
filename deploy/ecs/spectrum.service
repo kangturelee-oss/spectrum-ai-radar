@@ -1,0 +1,24 @@
+[Unit]
+Description=Spectrum AI Technology Radar
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=spectrum
+StateDirectoryMode=0700
+WorkingDirectory=/opt/spectrum
+EnvironmentFile=/etc/spectrum.env
+UMask=0077
+ExecStartPre=/bin/sh -c 'test -f /var/lib/spectrum/radar.sqlite || (cp public.sqlite /var/lib/spectrum/radar.sqlite.tmp && mv /var/lib/spectrum/radar.sqlite.tmp /var/lib/spectrum/radar.sqlite)'
+ExecStart=/usr/bin/python3 -B backend/server.py --port 8765 --db /var/lib/spectrum/radar.sqlite --public-origin ${SPECTRUM_PUBLIC_ORIGIN}
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

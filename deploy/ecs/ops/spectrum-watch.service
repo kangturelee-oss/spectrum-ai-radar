@@ -1,0 +1,16 @@
+[Unit]
+Description=Check Spectrum HTTPS API and certificate expiration
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=spectrum-watch
+StateDirectoryMode=0700
+EnvironmentFile=/etc/spectrum.env
+ExecStart=/usr/bin/python3 -B /opt/spectrum/deploy/ecs/ops/watch.py --origin ${SPECTRUM_PUBLIC_ORIGIN} --connect-host 127.0.0.1
+TimeoutStartSec=25s
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes

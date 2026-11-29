@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software" data-radius="soft" data-buttons="solid" data-motion>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080909">
+  <meta name="color-scheme" content="dark">
+  <script>
+    (() => {
+      const storageKey = 'spectrum-theme';
+      const root = document.documentElement;
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      const colorScheme = document.querySelector('meta[name="color-scheme"]');
+      let button;
+
+      function applyTheme(theme) {
+        const day = theme === 'light';
+        root.dataset.theme = theme;
+        themeColor.content = day ? '#f2f5f2' : '#080909';
+        colorScheme.content = theme;
+        button?.setAttribute('aria-pressed', String(day));
+      }
+
+      let saved;
+      try { saved = localStorage.getItem(storageKey); }
+      catch { /* The switch still works for the current page. */ }
+      applyTheme(saved === 'light' ? 'light' : 'dark');
+
+      document.addEventListener('DOMContentLoaded', () => {
+        button = document.getElementById('theme-toggle');
+        button.setAttribute('aria-pressed', String(root.dataset.theme === 'light'));
+        button.addEventListener('click', () => {
+          const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+          root.classList.add('is-theme-changing');
+          applyTheme(next);
+          requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-theme-changing')));
+          try { localStorage.setItem(storageKey, next); }
+          catch { /* The preference is optional. */ }
+        });
+        button.hidden = false;
+      });
+    })();
+  </script>
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="跟踪模型、框架与工具的官方更新，查看它们对你的技术栈有何影响。" data-en-content="Track AI releases and research, and see what they mean for your technical stack.">
+  <meta property="og:title" content="频谱 · AI 技术雷达">
+  <meta property="og:description" content="跟踪官方技术更新，按你的技术栈判断影响。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="spectrum-wave.jpg">
+  <title>频谱 · AI 技术雷达</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316181b'/%3E%3Cpath d='M8 14v4m4-7v10m4-14v18m4-14v10m4-7v4' stroke='%2379e8ae' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/taste/motion.css">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+  <script defer src="i18n.js"></script>
+  <script defer src="events.js"></script>
+  <script defer src="events-en.js"></script>
+  <script defer src="vendor/gsap-3.15.1.min.js"></script>
+  <script defer src="vendor/SplitText-3.15.1.min.js"></script>
+  <script defer src="vendor/MotionPathPlugin-3.15.1.min.js"></script>
+  <script defer src="vendor/DrawSVGPlugin-3.15.1.min.js"></script>
+  <script defer src="motion.js"></script>
+  <script defer src="workspace.js"></script>
+  <script defer src="account-client.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="community.js"></script>
+  <link rel="stylesheet" href="community.css">
+</head>
+<body>
+  <header class="masthead nav">
+    <a class="skip-link" href="#workspace" data-en="Skip to workspace">跳到事件工作区</a>
+    <div class="wrap mast">
+      <a class="brand" href="./index.html" aria-label="频谱首页" data-en-aria="Spectrum home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="brand-cn">频谱</span><span class="brand-en" lang="en">Spectrum</span>
+      </a>
+      <div class="mast-tools">
+        <div class="profile">
+          <span class="profile-icon" aria-hidden="true"></span>
+          <div class="profile-field">
+            <label for="profile" data-en="My technical profile">我的技术画像</label>
+            <select id="profile" aria-describedby="stack">
+              <option value="tf" data-en="TensorFlow maintainer">TensorFlow 项目维护者</option>
+              <option value="pt" data-en="PyTorch learner">PyTorch 学习者</option>
+              <option value="ops" data-en="Inference engineer">推理部署工程师</option>
+              <option value="custom" data-en="My custom profile">我的自定义画像</option>
+            </select>
+            <span class="select-arrow" aria-hidden="true"></span>
+          </div>
+          <small id="stack" class="sr-only"></small>
+          <button id="edit-profile" type="button" aria-label="编辑自定义技术画像" data-en="Edit" data-en-aria="Edit custom technical profile">编辑</button>
+        </div>
+        <button id="open-model" class="model-entry" type="button" aria-haspopup="dialog" aria-controls="model-dialog"><span data-en="Huawei Cloud API">华为云 API</span><small id="model-indicator">未配置</small></button>
+      </div>
+      <div class="session-controls">
+        <button id="theme-toggle" type="button" aria-label="日间模式" aria-pressed="false" title="切换日间或夜间模式" data-en-aria="Day mode" data-en-title="Switch day or night mode" hidden>
+          <i class="nav-icon sun" aria-hidden="true"></i><i class="nav-icon moon" aria-hidden="true"></i>
+        </button>
+        <button id="language-toggle" type="button" aria-label="Switch to English" lang="en">EN</button>
+        <button id="account-button" type="button" aria-haspopup="dialog">登录 / 注册</button>
+        <span id="account-live-status" class="sr-only" role="status"></span>
+      </div>
+    </div>
+  </header>
+  <nav class="hub-nav" aria-label="主要分区" data-en-aria="Main sections">
+    <div class="wrap">
+      <div class="nav-track glass-track">
+        <a href="#radar" data-route="radar" aria-current="page"><span data-motion-label data-en="Radar">技术雷达</span></a>
+        <a href="#news" data-route="news"><span data-motion-label data-en="All news">全部资讯</span></a>
+        <a href="#circles" data-route="circles"><span data-motion-label data-en="Circles">话题圈子</span></a>
+        <a href="#questions" data-route="questions"><span data-motion-label data-en="Q&amp;A">互助问答</span><span id="question-badge" class="hub-count" hidden></span></a>
+        <a href="#reputation" data-route="reputation"><span data-motion-label data-en="Levels">用户等级</span></a>
+      </div>
+    </div>
+  </nav>
+  <aside id="file-preview" class="wrap file-preview" aria-label="本地预览" data-en-aria="Local preview" hidden>
+    <p data-en="This file shows historical examples. Open the full demo for synced news and Huawei Cloud API settings.">文件预览仅展示历史案例。打开完整 Demo 即可查看已同步资讯并配置华为云 API。</p>
+    <a href="http://127.0.0.1:8765/index.html#news" data-en="Open synced news">打开已同步资讯</a>
+  </aside>
+  <main id="radar-main">
+    <section class="hero dashboard" data-enter aria-labelledby="cover-title">
+      <div class="wrap">
+        <div class="cover">
+          <span class="cover-light" aria-hidden="true"></span>
+          <svg class="cover-visual" viewBox="0 0 760 388" data-enter-media aria-hidden="true" focusable="false">
+            <defs>
+              <radialGradient id="radar-ambient" cx=".62" cy=".5" r=".58">
+                <stop stop-color="var(--radar-ambient, #354b3c)"/>
+                <stop offset="1" stop-color="var(--radar-ambient, #0a0b0b)" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="radar-ambient-day" href="#radar-ambient" cx=".57" r=".41"/>
+              <linearGradient id="radar-edge" x1="0" y1="0" x2="1" y2=".8">
+                <stop stop-color="#8cd8b0" stop-opacity="0"/>
+                <stop offset=".48" stop-color="var(--radar-highlight, #c1f5d8)" stop-opacity=".56"/>
+                <stop offset=".76" stop-color="var(--radar-rose, #ecacc1)" stop-opacity=".62"/>
+                <stop offset="1" stop-color="#ecacc1" stop-opacity="0"/>
+              </linearGradient>
+              <radialGradient id="radar-grid-mask">
+                <stop stop-color="#fff"/>
+                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+              </radialGradient>
+              <pattern id="radar-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+                <path d="M28 0H0V28" fill="none" stroke="#5f756b" stroke-width=".6"/>
+              </pattern>
+              <mask id="radar-grid-fade"><ellipse cx="455" cy="196" rx="304" ry="196" fill="url(#radar-grid-mask)"/></mask>
+              <linearGradient id="radar-up" x1="0" y1=".8" x2="1" y2=".1">
+                <stop stop-color="#2f7456" stop-opacity="0"/>
+                <stop offset=".42" stop-color="var(--radar-midpoint, #3fa577)"/>
+                <stop offset="1" stop-color="var(--radar-signal, #74f6b5)"/>
+              </linearGradient>
+              <linearGradient id="radar-down">
+                <stop stop-color="#ad435d" stop-opacity="0"/>
+                <stop offset=".72" stop-color="var(--radar-rose, #dc7792)" stop-opacity=".87"/>
+                <stop offset="1" stop-color="var(--radar-rose, #f0a7ba)" stop-opacity=".23"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="450" cy="196" rx="302" ry="187" fill="var(--radar-ambient-fill, url(#radar-ambient))"/>
+            <ellipse cx="459" cy="191" rx="154" ry="154" fill="#d8fce3" fill-opacity=".027"/>
+            <path d="M337 97A154 154 0 0 1 600 251" fill="none" stroke="url(#radar-edge)" stroke-width="1.9" stroke-linecap="round"/>
+            <rect x="114" width="640" height="388" fill="url(#radar-grid)" mask="url(#radar-grid-fade)" opacity=".37"/>
+            <g class="radar-rings" fill="none" stroke="var(--radar-ring, #91a89d)" stroke-opacity=".25">
+              <circle cx="459" cy="191" r="149"/>
+              <circle cx="459" cy="191" r="122" stroke-dasharray="1 5"/>
+              <circle cx="459" cy="191" r="96"/>
+              <circle cx="459" cy="191" r="56"/>
+              <circle cx="459" cy="191" r="24" stroke-dasharray="1 3"/>
+              <path d="M459 22v338M289 191h340M352 84l214 214m0-214L352 298" stroke-dasharray="3 8" stroke-opacity=".22"/>
+              <path d="M459 42a149 149 0 0 1 149 149M310 191a149 149 0 0 1 43-105" stroke-opacity=".7"/>
+              <path d="M453 191h12m-6-6v12" stroke-opacity=".75"/>
+            </g>
+            <path class="radar-trace" id="radar-trace-down" d="M127 119C234 88 275 153 344 171C422 192 463 246 540 244C602 244 644 222 702 240" fill="none" stroke="url(#radar-down)" stroke-width="1.25" stroke-dasharray="4 5"/>
+            <path class="radar-trace" id="radar-trace-up" d="M118 312C212 309 255 277 306 240C365 198 405 146 466 130C548 107 601 127 696 54" fill="none" stroke="url(#radar-up)" stroke-width="2.2" stroke-linecap="round"/>
+            <circle class="radar-node radar-node-quiet" cx="540" cy="244" r="3.6" fill="#f47783"/>
+            <g class="radar-node radar-node-end">
+              <circle cx="696" cy="54" r="11" fill="none" stroke="var(--radar-signal, #68edaa)" opacity=".34"/>
+              <circle cx="696" cy="54" r="4" fill="var(--radar-signal-core, #a9ffd0)"/>
+            </g>
+            <g class="radar-signal" opacity="0">
+              <circle r="10" fill="var(--radar-signal, #75f7b1)" opacity=".17"/>
+              <circle r="3.9" fill="var(--radar-signal-core, #c1ffda)"/>
+            </g>
+            <g class="radar-echo" opacity="0">
+              <circle r="8" fill="#e8849f" opacity=".19"/>
+              <circle r="2.6" fill="#ffc2cf"/>
+            </g>
+            <circle class="radar-arrival" cx="696" cy="54" r="18" fill="none" stroke="var(--radar-highlight, #a1f3c3)" opacity="0"/>
+          </svg>
+          <div class="cover-copy">
+            <h1 id="cover-title" aria-label="AI 技术雷达" data-en-aria="AI Tech Radar"><span lang="en" data-split>AI</span><span data-split data-en="Tech Radar">技术雷达</span></h1>
+            <p><span data-en="Track papers, releases, and industry news.">跟踪论文、项目发布与行业动态。</span><br><span data-en="See what matters for your technical stack.">按你的技术栈判断下一步。</span></p>
+            <a id="show-live" class="btn cover-action" href="#modes"><span data-motion-label data-en="Browse live updates">浏览实时更新</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="workspace-region" aria-label="资讯工作区" data-en-aria="News workspace">
+      <div class="wrap">
+        <div class="workspace-toolbar">
+          <nav id="modes" class="glass-track" aria-label="阅读模式" data-en-aria="Reading modes">
+            <button type="button" data-mode="cases" aria-pressed="false"><i class="nav-icon layers" aria-hidden="true"></i><span data-motion-label data-en="Cases">案例回放</span></button>
+            <button type="button" data-mode="live" aria-pressed="true"><i class="nav-icon signal" aria-hidden="true"></i><span data-motion-label data-en="Live">实时更新</span></button>
+            <button type="button" data-mode="morning"><i class="nav-icon sun" aria-hidden="true"></i><span data-motion-label data-en="Morning">技术早报</span></button>
+            <button type="button" data-mode="evening"><i class="nav-icon moon" aria-hidden="true"></i><span data-motion-label data-en="Evening">技术晚报</span></button>
+            <button type="button" data-mode="stars"><span aria-hidden="true" class="star-icon">☆</span><span data-motion-label data-en="Stars">星标监控</span></button>
+          </nav>
+          <div id="workspace-tools" class="feed-actions">
+            <button id="sync" class="btn" type="button"><span data-motion-label data-en="Refresh">刷新数据</span> <span aria-hidden="true">↻</span></button>
+            <button id="rank" class="btn" type="button" data-en="Rank with Huawei Cloud">华为云排序</button>
+          </div>
+        </div>
+        <div id="workspace" class="board app-frame" tabindex="-1">
+          <aside class="feed" aria-labelledby="feed-title">
+            <div class="feed-head">
+              <div class="section-head"><h2 id="feed-title">事件索引</h2><span id="count" class="count"></span></div>
+              <p id="feed-note" class="muted"></p>
+            </div>
+            <div id="sync-box" hidden>
+              <p id="sync-status" role="status"></p>
+              <p id="rank-status" role="status"></p>
+              <details class="source-registry">
+                <summary data-en="Sources and sync status">查看资料源与同步状态</summary>
+                <ul id="sources" class="sources"></ul>
+              </details>
+              <div class="filters">
+                <label for="domain"><span class="sr-only" data-en="Field">领域</span><select id="domain"><option value="" data-en="All fields">全部领域</option></select></label>
+                <label for="kind"><span class="sr-only" data-en="Source type">来源类型</span><select id="kind"><option value="" data-en="All source types">所有来源类型</option></select></label>
+                <label for="query"><span class="sr-only" data-en="Search updates">搜索资讯</span><input id="query" type="search" placeholder="搜索标题、项目或来源" data-en-placeholder="Search title, project, or source"></label>
+              </div>
+            </div>
+            <div id="event-list" role="group" aria-labelledby="feed-title"></div>
+            <button id="more" class="more" type="button" data-en="Show more" hidden>查看更多</button>
+            <section id="historical-reading" aria-labelledby="historical-reading-title" hidden>
+              <h3 id="historical-reading-title" data-en="Historical reading">历史导读</h3>
+              <div id="historical-reading-item"></div>
+            </section>
+          </aside>
+          <article id="detail" aria-label="事件详情" data-en-aria="Event details" tabindex="-1"></article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <main id="hub-main" class="wrap hub" hidden>
+    <header class="hub-heading">
+      <div><a id="hub-back" class="hub-back" hidden></a><h1 id="hub-title" tabindex="-1"></h1><p id="hub-description"></p></div>
+      <button id="hub-action" class="hub-button primary" type="button" hidden></button>
+    </header>
+    <div id="hub-toolbar" class="hub-toolbar" hidden>
+      <form id="hub-search" role="search">
+        <label class="sr-only" for="hub-query" data-en="Search this section">搜索本分区</label>
+        <input id="hub-query" type="search" maxlength="160">
+        <button class="hub-button" type="submit" data-en="Search">搜索</button>
+      </form>
+      <div id="hub-filters" class="hub-filters"></div>
+    </div>
+    <button id="hub-new" class="hub-button hub-new" type="button" hidden></button>
+    <p id="hub-status" class="hub-status" role="status"></p>
+    <div id="hub-content"></div>
+    <button id="hub-more" class="hub-button hub-more" type="button" data-en="Load more" hidden>加载更多</button>
+  </main>
+  <footer class="closing"><div class="wrap"><span>频谱 <span lang="en">/ Spectrum</span></span><span data-en="Interactive demo · v0.9">交互演示 · v0.9</span></div></footer>
+  <dialog id="hub-compose" aria-labelledby="hub-compose-title">
+    <div class="dialog-head"><h2 id="hub-compose-title"></h2><button id="hub-close" class="close-dialog" type="button" aria-label="关闭编辑窗口" data-en-aria="Close composer">×</button></div>
+    <form id="hub-compose-form"></form>
+    <p id="hub-compose-status" class="hub-status" role="status"></p>
+  </dialog>
+  <dialog id="account-dialog" aria-labelledby="account-title">
+    <div class="dialog-head"><h2 id="account-title">登录 / 注册</h2><button id="close-account" class="close-dialog" type="button" aria-label="关闭账户窗口" data-en-aria="Close account dialog">×</button></div>
+    <div id="auth-view">
+      <div id="auth-modes" role="group" aria-label="账户操作" data-en-aria="Account action">
+        <button type="button" data-auth="login" aria-pressed="true" data-en="Sign in">登录</button>
+        <button type="button" data-auth="register" aria-pressed="false" data-en="Register">注册</button>
+      </div>
+      <form id="auth-form">
+        <label><span data-en="Username">用户名</span><input name="username" required maxlength="64" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+        <label><span data-en="Password">密码</span><input name="password" type="password" required maxlength="128" autocomplete="current-password"></label>
+        <p id="registration-hint" class="muted" data-en="Use 3–32 letters or numbers, underscores, or hyphens for the username. Use at least 15 characters for the password." hidden>用户名使用 3–32 个文字、数字、下划线或连字符。密码至少 15 个字符。</p>
+        <button id="auth-submit" type="submit" class="btn post">登录</button>
+      </form>
+    </div>
+    <div id="signed-in-view" hidden>
+      <p id="signed-in-as"></p>
+      <p class="muted" data-en="Your custom profile and practice notes are saved to this account.">自定义画像和实践记录会保存到这个账号。</p>
+      <button id="logout" class="secondary" type="button" data-en="Sign out">退出登录</button>
+    </div>
+    <p id="auth-status" role="status"></p>
+  </dialog>
+  <dialog id="profile-dialog" aria-labelledby="profile-title">
+    <div class="dialog-head"><h2 id="profile-title" data-en="Custom technical profile">自定义技术画像</h2><button id="close-profile" class="close-dialog" type="button" aria-label="关闭画像设置" data-en-aria="Close profile settings">×</button></div>
+    <form id="profile-form">
+      <div class="profile-fields">
+        <label><span data-en="My role">我的角色</span><input name="role" maxlength="120" placeholder="例如 3D 技术美术、量化研究员" data-en-placeholder="e.g. Technical artist or quant researcher"></label>
+        <label><span data-en="Tools and versions">工具与版本</span><input name="tools" maxlength="420" placeholder="例如 Blender 4.5、ComfyUI、Qlib" data-en-placeholder="e.g. Blender 4.5, ComfyUI, Qlib"></label>
+        <label><span data-en="What I’m working on">我在做什么</span><textarea name="goals" maxlength="520" rows="3" placeholder="例如 正在试验用 AI 生成 PBR 材质，希望关注可商用和本地可跑的方法" data-en-placeholder="e.g. Generating PBR materials with tools I can run locally and use commercially"></textarea></label>
+        <label><span data-en="Topics to deprioritize">降低哪些主题的优先级</span><input name="exclude" maxlength="280" placeholder="例如 行业融资、纯营销公告" data-en-placeholder="e.g. Funding news or marketing announcements"></label>
+      </div>
+      <fieldset><legend data-en="Fields to follow">关注领域</legend><div id="profile-domains" class="profile-domains"></div></fieldset>
+      <label class="check-row"><input name="auto" type="checkbox"><span data-en="Have Huawei Cloud assess new items while I browse">浏览时自动用华为云评估新增候选</span></label>
+      <p class="muted" data-en="With a configured key, automatic ranking sends your technical profile and candidate news details to Huawei Cloud MaaS.">配置密钥后，自动排序会向华为云 MaaS 发送技术画像和候选资讯信息。</p>
+      <p id="profile-scope" class="muted"></p>
+      <p id="profile-status" role="status"></p>
+      <button class="btn post" type="submit" data-en="Save and use profile">保存并使用画像</button>
+    </form>
+  </dialog>
+  <dialog id="model-dialog" aria-labelledby="model-title">
+    <div class="dialog-head"><h2 id="model-title" data-en="Huawei Cloud API">华为云 API</h2><button id="close-model" class="close-dialog" type="button" aria-label="关闭华为云 API 设置" data-en-aria="Close Huawei Cloud API settings">×</button></div>
+    <p id="model-status" role="status"></p>
+    <form id="model-form">
+      <label><span data-en="Your MaaS API Key">你的 MaaS API Key</span><input type="password" name="key" required maxlength="512" autocomplete="off" spellcheck="false"></label>
+      <div class="profile-fields">
+        <label><span data-en="Service region">服务地区</span><select name="region"><option value="cn-hongkong" data-en="CN–Hong Kong · International">中国香港 · 国际站</option><option value="guiyang" data-en="CN Southwest–Guiyang1 · China">西南-贵阳一 · 中国站</option></select></label>
+        <label><span data-en="Model ID">模型 ID</span><input name="model" placeholder="deepseek-v4.1-flash" required maxlength="120" spellcheck="false" autocapitalize="off"></label>
+      </div>
+      <p class="muted"><span data-en="Use the model ID shown under API Calling in the MaaS console. The key and model service must be in the same region.">填写 MaaS 控制台「API 调用」显示的模型 ID。密钥和模型服务须属于同一区域。</span> <a href="https://support.huaweicloud.com/intl/en-us/qs-maas/qs-maas-0001.html" target="_blank" rel="noreferrer" data-en="Huawei Cloud setup guide">华为云配置指南</a></p>
+      <p class="muted" data-en="Your key is held in server memory for this browser session. Ranking uses your quota and sends your technical profile and candidate news details to Huawei Cloud MaaS.">密钥仅保存在当前浏览器会话对应的服务端内存。排序会向华为云 MaaS 发送技术画像和候选资讯信息，并使用你的 API 额度。</p>
+      <p id="model-error" role="alert"></p>
+      <div class="feed-actions"><button class="btn post" type="submit" data-en="Save for this session">保存到当前会话</button><button id="forget-model" class="secondary" type="button" data-en="Clear session key" disabled>清除会话密钥</button></div>
+    </form>
+  </dialog>
+  <template id="article-template">
+    <div class="article-top">
+      <div class="byline"><span class="origin"></span><span class="source-kind"></span></div>
+      <div class="date"></div>
+    </div>
+    <h2 class="headline"></h2>
+    <p class="summary"></p>
+    <div class="topic-list" aria-label="领域" data-en-aria="Fields"></div>
+    <a class="source" target="_blank" rel="noopener noreferrer"><span class="source-label">查看官方原文</span> <span class="source-arrow" aria-hidden="true">↗</span></a>
+    <div class="star-metrics" hidden></div>
+    <details class="evidence" hidden><summary data-en="Related sources and references">关联原文和资料</summary><ul></ul></details>
+    <section class="impact" aria-live="polite">
+      <div class="impact-head"><h3 data-en="What it means for me">对我的影响</h3><div class="impact-signals"><span class="basis"></span><span class="badge level"></span></div></div>
+      <p class="reason"></p>
+      <div class="next-action"><strong data-en="Suggested action">行动建议</strong><p class="action"></p></div>
+    </section>
+    <section class="concept"><h3 class="concept-title"></h3><p class="principle"></p></section>
+    <details class="guide">
+      <summary data-en="Checklist">操作清单</summary>
+      <p class="guide-note"></p><ol></ol>
+    </details>
+    <details class="discussion">
+      <summary><span data-en="Practice notes">实践记录</span> <span class="note-count"></span></summary>
+      <p class="muted note-scope"></p>
+      <ul class="notes"></ul>
+      <form>
+        <label><span data-en="Add a practice note">添加实践记录</span><textarea name="note" required maxlength="600" rows="2" placeholder="我的环境、尝试和结果…" data-en-placeholder="Environment, what I tried, and results…"></textarea></label>
+        <button class="btn post" type="submit" data-en="Save note">保存记录</button><span class="save-status" role="status"></span>
+      </form>
+    </details>
+  </template>
+</body>
+</html>
