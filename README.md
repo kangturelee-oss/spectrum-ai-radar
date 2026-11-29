@@ -6,6 +6,8 @@ Spectrum tracks AI research, product releases, and GitHub star trends. It ranks 
 
 [Live demo on Huawei Cloud ECS / 华为云 ECS 在线演示](https://190.92.237.231/index.html#radar)
 
+[中文用户指南](docs/user-guide.md#中文) · [English user guide](docs/user-guide.md#english)
+
 ## Run locally / 本地运行
 
 Python 3.11+ and a browser. Run from the checkout root.
